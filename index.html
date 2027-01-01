@@ -16,7 +16,6 @@
       --border-bright: #aaaaaa;
       --invert-bg: #aaaaaa;
       --invert-fg: #000000;
-      --scanline: rgba(0, 0, 0, 0.25);
       --font: ui-monospace, "Cascadia Mono", "JetBrains Mono", "Liberation Mono", "Courier New", monospace;
     }
 
@@ -32,22 +31,6 @@
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
-    }
-
-    /* Subtelne linie skanowania CRT */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        var(--scanline) 3px,
-        var(--scanline) 4px
-      );
-      pointer-events: none;
-      z-index: 50;
     }
 
     .container {
@@ -211,7 +194,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 0.88;
+      opacity: 0.92;
       transition: opacity 0.2s, transform 0.2s;
     }
 
