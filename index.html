@@ -187,6 +187,9 @@
       overflow: hidden;
       cursor: zoom-in;
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .card-img-wrap img {
@@ -201,6 +204,19 @@
     .card-img-wrap:hover img {
       opacity: 1;
       transform: scale(1.02);
+    }
+
+    .card-img-wrap.is-missing img {
+      display: none;
+    }
+
+    .card-img-wrap.is-missing::after {
+      content: "BRAK OBRAZU: " attr(data-missing);
+      color: var(--fg-dim);
+      font-size: 0.78rem;
+      padding: 0.75rem;
+      text-align: center;
+      word-break: break-all;
     }
 
     /* Dyskretny przełącznik 2-3 zrzutów w stylu DOS */
@@ -233,11 +249,6 @@
     .shot-btn.active {
       background: var(--invert-bg);
       color: var(--invert-fg);
-    }
-
-    .shot-count {
-      color: var(--fg-dim);
-      padding: 0 0.2rem;
     }
 
     .card-body {
@@ -349,7 +360,23 @@
       max-width: 100%;
       max-height: 80vh;
       display: block;
-      cursor: zoom-out;
+    }
+
+    .modal-inner img.is-missing {
+      display: none;
+    }
+
+    .modal-error {
+      display: none;
+      padding: 3rem 2rem;
+      color: var(--fg-dim);
+      font-size: 0.85rem;
+      text-align: center;
+      border: 1px dashed var(--border);
+    }
+
+    .modal-error.visible {
+      display: block;
     }
 
     .modal-caption {
@@ -383,7 +410,7 @@
     </div>
 
     <header>
-      <h1>[marikaz]</h1>
+      <h1>[ marikaz ]</h1>
       <p>
         Narzędzia systemowe, oprogramowanie niskopoziomowe i lekkie aplikacje konsolowe.
         Poniżej znajduje się indeks publicznych repozytoriów wraz ze zrzutami ekranu oraz gotowymi binariami do pobrania.
@@ -421,7 +448,8 @@
   <!-- Podgląd zrzutu ekranu -->
   <div class="modal" id="img-modal">
     <div class="modal-inner" onclick="event.stopPropagation()">
-      <img id="modal-img" src="https://github.com/marikaz123/marikaz123.github.io/blob/main/img/bdiff.png" alt="Screenshot" />
+      <img id="modal-img" src="" alt="Screenshot" />
+      <div class="modal-error" id="modal-error"></div>
       <div class="modal-caption">
         <span id="modal-title"></span>
         <div class="modal-controls">
@@ -440,15 +468,15 @@
         id: "01",
         name: "BDIFF.EXE",
         version: "v1.0",
-        desc: "Porównaj dwa pliki (w założemoiu binarne) i pokaż różnice.",
+        desc: "Porównaj 2 pliki (w założeniu binarne) i wyświetl różnice.",
         tags: ["ASM", "DOS"],
         screenshots: [
-          "scr/bdiff.png",
+          "https://github.com/marikaz123/marikaz123.github.io/blob/main/img/bdiff.png",
           "scr/p01_2.png",
           "scr/p01_3.png"
         ],
         repoUrl: "https://github.com/marikaz123/BDIFF",
-        downloadUrl: "https://github.com/marikaz123/BDIFF/BIN"
+        downloadUrl: "https://github.com/marikaz123/BDIFF"
       },
       {
         id: "02",
@@ -480,6 +508,7 @@
     const statusBox = document.getElementById("status-box");
     const modal = document.getElementById("img-modal");
     const modalImg = document.getElementById("modal-img");
+    const modalError = document.getElementById("modal-error");
     const modalTitle = document.getElementById("modal-title");
     const modalCounter = document.getElementById("modal-counter");
     const modalPrev = document.getElementById("modal-prev");
@@ -491,39 +520,54 @@
     let modalState = { shots: [], index: 0, title: "", onChange: null };
 
     function normalizeProjects(list) {
+      if (!Array.isArray(list)) return [];
       return list.map((p, index) => {
-        const rawShots = Array.isArray(p.screenshots)
-          ? p.screenshots
-          : (p.screenshot ? [p.screenshot] : []);
-        const shots = rawShots.map(String).filter(Boolean).slice(0, 3);
-        if (!rawShots.length) shots.push("");
-        const cleanShots = rawShots.map(String).filter(Boolean);
+        const item = p && typeof p === "object" ? p : {};
+        const rawShots = Array.isArray(item.screenshots)
+          ? item.screenshots
+          : (item.screenshot ? [item.screenshot] : []);
+        const screenshots = rawShots
+          .map(s => String(s ?? "").trim())
+          .filter(Boolean)
+          .slice(0, 3);
+
+        const rawTags = Array.isArray(item.tags) ? item.tags : [];
+        const tags = rawTags.map(t => String(t ?? "").trim()).filter(Boolean);
 
         return {
-          id: String(p.id ?? index + 1).padStart(2, "0"),
-          name: String(p.name ?? `PROJEKT_${index + 1}`),
-          version: String(p.version ?? "latest"),
-          desc: String(p.desc ?? "Brak opisu."),
-          tags: Array.isArray(p.tags) && p.tags.length ? p.tags : ["MISC"],
-          screenshots: cleanShots,
+          id: String(item.id ?? index + 1).padStart(2, "0"),
+          name: String(item.name ?? `PROJEKT_${index + 1}`),
+          version: String(item.version ?? "latest"),
+          desc: String(item.desc ?? "Brak opisu."),
+          tags: tags.length ? tags : ["MISC"],
+          screenshots,
           shotIndex: 0,
-          repoUrl: String(p.repoUrl ?? "#"),
-          downloadUrl: String(p.downloadUrl ?? "#")
+          repoUrl: String(item.repoUrl ?? "#"),
+          downloadUrl: String(item.downloadUrl ?? "#")
         };
       });
     }
 
     function buildFilters() {
       const allTags = [...new Set(["C", ...normalizedProjects.flatMap(p => p.tags)])];
-      filtersContainer.innerHTML = '<span>FILTR:</span><button class="filter-btn active" data-filter="ALL">*.*</button>';
+      const hasActive = allTags.includes(activeFilter);
+      if (!hasActive) activeFilter = "ALL";
+
+      filtersContainer.innerHTML = '<span>FILTR:</span>';
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "filter-btn" + (activeFilter === "ALL" ? " active" : "");
+      allBtn.dataset.filter = "ALL";
+      allBtn.textContent = "*.*";
+      filtersContainer.appendChild(allBtn);
+
       allTags.forEach(tag => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "filter-btn" + (tag === activeFilter ? " active" : "");
         btn.dataset.filter = tag;
         btn.textContent = tag;
-        if (tag === activeFilter) {
-          filtersContainer.querySelector('[data-filter="ALL"]').classList.remove("active");
-        }
         filtersContainer.appendChild(btn);
       });
     }
@@ -537,7 +581,16 @@
         : normalizedProjects.filter(p => p.tags.includes(filter));
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card"><div class="card-body"><p class="card-desc">Brak wpisów dla filtra: ${filter}</p></div></div>`;
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "card";
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const msg = document.createElement("p");
+        msg.className = "card-desc";
+        msg.textContent = `Brak wpisów dla filtra: ${filter}`;
+        body.appendChild(msg);
+        emptyCard.appendChild(body);
+        grid.appendChild(emptyCard);
       }
 
       filtered.forEach(p => {
@@ -555,22 +608,33 @@
         img.loading = "lazy";
 
         const syncShot = (idx) => {
-          if (!p.screenshots.length) return;
+          if (!p.screenshots.length) {
+            imgWrap.classList.add("is-missing");
+            imgWrap.dataset.missing = "nie podano ścieżki";
+            img.removeAttribute("src");
+            return;
+          }
           p.shotIndex = (idx + p.screenshots.length) % p.screenshots.length;
-          img.src = p.screenshots[p.shotIndex];
+          const src = p.screenshots[p.shotIndex];
+          imgWrap.classList.remove("is-missing");
+          imgWrap.dataset.missing = src;
+          img.src = src;
           img.alt = `Zrzut ekranu ${p.name} (${p.shotIndex + 1}/${p.screenshots.length})`;
         };
-        syncShot(p.shotIndex);
 
+        img.addEventListener("error", () => {
+          imgWrap.classList.add("is-missing");
+        });
+
+        syncShot(p.shotIndex);
         imgWrap.appendChild(img);
-        if (p.screenshots.length) {
-          imgWrap.addEventListener("click", () => {
-            openModal(p.screenshots, p.shotIndex, p.name, (newIdx) => {
-              syncShot(newIdx);
-              updateNavButtons();
-            });
+
+        imgWrap.addEventListener("click", () => {
+          openModal(p.screenshots, p.shotIndex, p.name, (newIdx) => {
+            syncShot(newIdx);
+            updateNavButtons();
           });
-        }
+        });
 
         let updateNavButtons = () => {};
         if (p.screenshots.length > 1) {
@@ -629,15 +693,37 @@
 
     function renderModalShot() {
       const { shots, index, title } = modalState;
-      if (!shots.length) return;
-      modalImg.src = shots[index];
-      modalImg.alt = `${title} (${index + 1}/${shots.length})`;
       modalTitle.textContent = title;
+
+      if (!shots.length) {
+        modalImg.classList.add("is-missing");
+        modalImg.removeAttribute("src");
+        modalError.textContent = "Brak zdefiniowanych zrzutów ekranu dla tego projektu.";
+        modalError.classList.add("visible");
+        modalCounter.textContent = "0/0";
+        modalPrev.style.visibility = "hidden";
+        modalNext.style.visibility = "hidden";
+        return;
+      }
+
+      const src = shots[index];
+      modalImg.classList.remove("is-missing");
+      modalError.classList.remove("visible");
+      modalImg.src = src;
+      modalImg.alt = `${title} (${index + 1}/${shots.length})`;
       modalCounter.textContent = `${index + 1}/${shots.length}`;
+
       const hasMany = shots.length > 1;
       modalPrev.style.visibility = hasMany ? "visible" : "hidden";
       modalNext.style.visibility = hasMany ? "visible" : "hidden";
     }
+
+    modalImg.addEventListener("error", () => {
+      const src = modalState.shots[modalState.index] || "brak pliku";
+      modalImg.classList.add("is-missing");
+      modalError.textContent = `Nie udało się wczytać pliku: ${src}`;
+      modalError.classList.add("visible");
+    });
 
     function openModal(shots, index, title, onChange) {
       modalState = { shots, index, title, onChange };
@@ -660,7 +746,6 @@
     modalNext.addEventListener("click", () => stepModal(1));
     modalClose.addEventListener("click", closeModal);
     modal.addEventListener("click", closeModal);
-    modalImg.addEventListener("click", closeModal);
 
     document.addEventListener("keydown", (e) => {
       if (!modal.classList.contains("open")) return;
@@ -670,25 +755,43 @@
     });
 
     filtersContainer.addEventListener("click", (e) => {
-      if (!e.target.classList.contains("filter-btn")) return;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      renderProjects(e.target.dataset.filter);
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filtersContainer.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProjects(btn.dataset.filter);
     });
+
+    async function loadExternalProjects() {
+      try {
+        const res = await fetch("projects.json", { cache: "no-store" });
+        if (!res.ok) {
+          if (res.status !== 404) {
+            console.warn(`[INDEX.HTM] projects.json zwrócił HTTP ${res.status} — używam listy lokalnej.`);
+          }
+          return;
+        }
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          console.warn("[INDEX.HTM] projects.json nie zawiera tablicy JSON — używam listy lokalnej.");
+          return;
+        }
+        if (!data.length) {
+          console.info("[INDEX.HTM] projects.json jest pusty — używam listy lokalnej.");
+          return;
+        }
+        normalizedProjects = normalizeProjects(data);
+        buildFilters();
+        renderProjects();
+      } catch (err) {
+        console.warn("[INDEX.HTM] Nie wczytano projects.json (fallback na tablicę lokalną):", err);
+      }
+    }
 
     normalizedProjects = normalizeProjects(projects);
     buildFilters();
     renderProjects();
-
-    fetch("projects.json")
-      .then(r => (r.ok ? r.json() : Promise.reject()))
-      .then(data => {
-        if (!Array.isArray(data) || !data.length) return;
-        normalizedProjects = normalizeProjects(data);
-        buildFilters();
-        renderProjects();
-      })
-      .catch(() => {});
+    loadExternalProjects();
   </script>
 </body>
 </html>
