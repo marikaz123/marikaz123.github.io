@@ -203,6 +203,43 @@
       transform: scale(1.02);
     }
 
+    /* Dyskretny przełącznik 2-3 zrzutów w stylu DOS */
+    .shot-nav {
+      position: absolute;
+      right: 0.45rem;
+      bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--border-bright);
+      padding: 0.1rem 0.25rem;
+      font-size: 0.72rem;
+      z-index: 2;
+      cursor: default;
+    }
+
+    .shot-btn {
+      background: transparent;
+      border: 0;
+      color: var(--fg-bright);
+      font-family: inherit;
+      font-size: inherit;
+      padding: 0 0.25rem;
+      cursor: pointer;
+    }
+
+    .shot-btn:hover,
+    .shot-btn.active {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+    }
+
+    .shot-count {
+      color: var(--fg-dim);
+      padding: 0 0.2rem;
+    }
+
     .card-body {
       padding: 1rem;
       display: flex;
@@ -305,20 +342,31 @@
       padding: 0.5rem;
       max-width: 95vw;
       max-height: 92vh;
+      cursor: default;
     }
 
     .modal-inner img {
       max-width: 100%;
-      max-height: 82vh;
+      max-height: 80vh;
       display: block;
+      cursor: zoom-out;
     }
 
     .modal-caption {
       font-size: 0.8rem;
       color: var(--fg);
-      padding-top: 0.4rem;
+      padding-top: 0.45rem;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-controls {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
     }
 
     @media (max-width: 640px) {
@@ -335,14 +383,14 @@
     </div>
 
     <header>
-      <h1>[ marikaz123 ]</h1>
+      <h1>[ TWOJE_IMIE_LUB_NICK ]</h1>
       <p>
-        Narzędzia systemowe, oprogramowanie niskopoziomowe i lekkie aplikacje konsolowe dla "starego, dobrego DOS".
+        Narzędzia systemowe, oprogramowanie niskopoziomowe i lekkie aplikacje konsolowe.
         Poniżej znajduje się indeks publicznych repozytoriów wraz ze zrzutami ekranu oraz gotowymi binariami do pobrania.
       </p>
       <div class="header-links">
-        <a href="https://github.com/marikaz123" target="_blank" rel="noopener">[ GitHub ]</a>
-        <a href="mailto:marikaz@email.com">[ E-mail ]</a>
+        <a href="https://github.com/twoj-nick" target="_blank" rel="noopener">[ GitHub ]</a>
+        <a href="mailto:twoj@email.pl">[ E-mail ]</a>
       </div>
     </header>
 
@@ -371,28 +419,36 @@
   </div>
 
   <!-- Podgląd zrzutu ekranu -->
-  <div class="modal" id="img-modal" onclick="this.classList.remove('open')">
-    <div class="modal-inner">
+  <div class="modal" id="img-modal">
+    <div class="modal-inner" onclick="event.stopPropagation()">
       <img id="modal-img" src="" alt="Screenshot" />
       <div class="modal-caption">
         <span id="modal-title"></span>
-        <span>[ KLIKNIJ, ABY ZAMKNĄĆ ]</span>
+        <div class="modal-controls">
+          <button class="filter-btn" id="modal-prev" type="button">&lt;</button>
+          <span id="modal-counter">1/1</span>
+          <button class="filter-btn" id="modal-next" type="button">&gt;</button>
+          <button class="filter-btn" id="modal-close" type="button">[ESC]</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Lista projektów — dopisuj kolejne tutaj (obecnie 8 lub więcej)
     const projects = [
       {
         id: "01",
-        name: "BDIFF.EXE",
+        name: "PROJEKT_01.EXE",
         version: "v1.0",
-        desc: "Porównaj 2 pliki (w założeniu binarne) i wyświetl różnice.",
+        desc: "Krótki opis programu: co robi, na jakiej platformie działa i do czego służy.",
         tags: ["ASM", "DOS"],
-        screenshot: "https://placehold.co/640x360/0e0e0e/aaaaaa?text=SCREENSHOT+01",
-        repoUrl: "https://github.com/marikaz123/BDIFF",
-        downloadUrl: "https://github.com/marikaz123/BDIFF/blob/main/BIN/BDIFF.EXE"
+        screenshots: [
+          "scr/p01_1.png",
+          "scr/p01_2.png",
+          "scr/p01_3.png"
+        ],
+        repoUrl: "https://github.com/twoj-nick/projekt-1",
+        downloadUrl: "https://github.com/twoj-nick/projekt-1/releases/latest"
       },
       {
         id: "02",
@@ -400,7 +456,10 @@
         version: "v1.2",
         desc: "Lekkie narzędzie wiersza poleceń do szybkiej analizy i przetwarzania danych binarnych.",
         tags: ["C++", "CLI"],
-        screenshot: "https://placehold.co/640x360/0e0e0e/aaaaaa?text=SCREENSHOT+02",
+        screenshots: [
+          "scr/p02_1.png",
+          "scr/p02_2.png"
+        ],
         repoUrl: "https://github.com/twoj-nick/projekt-2",
         downloadUrl: "https://github.com/twoj-nick/projekt-2/releases/latest"
       },
@@ -410,11 +469,10 @@
         version: "v0.9",
         desc: "Kompaktowy program napisany w czystym C z naciskiem na minimalny rozmiar pliku wynikowego.",
         tags: ["C", "DOS"],
-        screenshot: "https://placehold.co/640x360/0e0e0e/aaaaaa?text=SCREENSHOT+03",
+        screenshot: "scr/p03_1.png",
         repoUrl: "https://github.com/twoj-nick/projekt-3",
         downloadUrl: "https://github.com/twoj-nick/projekt-3/releases/latest"
       }
-      // ... tutaj dodaj projekty 04–08 i kolejne
     ];
 
     const grid = document.getElementById("projects-grid");
@@ -423,55 +481,193 @@
     const modal = document.getElementById("img-modal");
     const modalImg = document.getElementById("modal-img");
     const modalTitle = document.getElementById("modal-title");
+    const modalCounter = document.getElementById("modal-counter");
+    const modalPrev = document.getElementById("modal-prev");
+    const modalNext = document.getElementById("modal-next");
+    const modalClose = document.getElementById("modal-close");
 
-    // Automatyczne przyciski filtrów (zawsze zawiera "C" nawet jeśli żaden projekt go jeszcze nie ma)
-    const allTags = [...new Set(["C", ...projects.flatMap(p => p.tags)])];
-    allTags.forEach(tag => {
-      const btn = document.createElement("button");
-      btn.className = "filter-btn";
-      btn.dataset.filter = tag;
-      btn.textContent = tag;
-      filtersContainer.appendChild(btn);
-    });
+    let normalizedProjects = [];
+    let activeFilter = "ALL";
+    let modalState = { shots: [], index: 0, title: "", onChange: null };
 
-    function renderProjects(filter = "ALL") {
+    function normalizeProjects(list) {
+      return list.map((p, index) => {
+        const rawShots = Array.isArray(p.screenshots)
+          ? p.screenshots
+          : (p.screenshot ? [p.screenshot] : []);
+        const shots = rawShots.map(String).filter(Boolean).slice(0, 3);
+        if (!rawShots.length) shots.push("");
+        const cleanShots = rawShots.map(String).filter(Boolean);
+
+        return {
+          id: String(p.id ?? index + 1).padStart(2, "0"),
+          name: String(p.name ?? `PROJEKT_${index + 1}`),
+          version: String(p.version ?? "latest"),
+          desc: String(p.desc ?? "Brak opisu."),
+          tags: Array.isArray(p.tags) && p.tags.length ? p.tags : ["MISC"],
+          screenshots: cleanShots,
+          shotIndex: 0,
+          repoUrl: String(p.repoUrl ?? "#"),
+          downloadUrl: String(p.downloadUrl ?? "#")
+        };
+      });
+    }
+
+    function buildFilters() {
+      const allTags = [...new Set(["C", ...normalizedProjects.flatMap(p => p.tags)])];
+      filtersContainer.innerHTML = '<span>FILTR:</span><button class="filter-btn active" data-filter="ALL">*.*</button>';
+      allTags.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.className = "filter-btn" + (tag === activeFilter ? " active" : "");
+        btn.dataset.filter = tag;
+        btn.textContent = tag;
+        if (tag === activeFilter) {
+          filtersContainer.querySelector('[data-filter="ALL"]').classList.remove("active");
+        }
+        filtersContainer.appendChild(btn);
+      });
+    }
+
+    function renderProjects(filter = activeFilter) {
+      activeFilter = filter;
       grid.innerHTML = "";
+
       const filtered = filter === "ALL"
-        ? projects
-        : projects.filter(p => p.tags.includes(filter));
+        ? normalizedProjects
+        : normalizedProjects.filter(p => p.tags.includes(filter));
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><div class="card-body"><p class="card-desc">Brak wpisów dla filtra: ${filter}</p></div></div>`;
+      }
 
       filtered.forEach(p => {
         const card = document.createElement("article");
         card.className = "card";
-        card.innerHTML = `
-          <div class="card-header">
-            <span>IDX: #${p.id}</span>
-            <span>${p.version}</span>
-          </div>
-          <div class="card-img-wrap" onclick="openModal('${p.screenshot}', '${p.name}')">
-            <img src="${p.screenshot}" alt="Zrzut ekranu ${p.name}" loading="lazy" />
-          </div>
-          <div class="card-body">
-            <h3 class="card-title">&gt; ${p.name}</h3>
-            <p class="card-desc">${p.desc}</p>
-            <div class="card-tags">[ ${p.tags.join(" | ")} ]</div>
-            <div class="card-actions">
-              <a href="${p.downloadUrl}" class="btn" target="_blank" rel="noopener">POBIERZ</a>
-              <a href="${p.repoUrl}" class="btn" target="_blank" rel="noopener">KOD ŹRÓDŁOWY</a>
-            </div>
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        header.innerHTML = `<span>IDX: #${p.id}</span><span>${p.version}</span>`;
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "card-img-wrap";
+
+        const img = document.createElement("img");
+        img.loading = "lazy";
+
+        const syncShot = (idx) => {
+          if (!p.screenshots.length) return;
+          p.shotIndex = (idx + p.screenshots.length) % p.screenshots.length;
+          img.src = p.screenshots[p.shotIndex];
+          img.alt = `Zrzut ekranu ${p.name} (${p.shotIndex + 1}/${p.screenshots.length})`;
+        };
+        syncShot(p.shotIndex);
+
+        imgWrap.appendChild(img);
+        if (p.screenshots.length) {
+          imgWrap.addEventListener("click", () => {
+            openModal(p.screenshots, p.shotIndex, p.name, (newIdx) => {
+              syncShot(newIdx);
+              updateNavButtons();
+            });
+          });
+        }
+
+        let updateNavButtons = () => {};
+        if (p.screenshots.length > 1) {
+          const nav = document.createElement("div");
+          nav.className = "shot-nav";
+          nav.addEventListener("click", (e) => e.stopPropagation());
+
+          const prev = document.createElement("button");
+          prev.type = "button";
+          prev.className = "shot-btn";
+          prev.textContent = "<";
+          prev.addEventListener("click", () => { syncShot(p.shotIndex - 1); updateNavButtons(); });
+
+          const numBtns = p.screenshots.map((_, i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "shot-btn";
+            b.textContent = String(i + 1);
+            b.addEventListener("click", () => { syncShot(i); updateNavButtons(); });
+            return b;
+          });
+
+          const next = document.createElement("button");
+          next.type = "button";
+          next.className = "shot-btn";
+          next.textContent = ">";
+          next.addEventListener("click", () => { syncShot(p.shotIndex + 1); updateNavButtons(); });
+
+          updateNavButtons = () => {
+            numBtns.forEach((b, i) => b.classList.toggle("active", i === p.shotIndex));
+          };
+          updateNavButtons();
+
+          nav.append(prev, ...numBtns, next);
+          imgWrap.appendChild(nav);
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        body.innerHTML = `
+          <h3 class="card-title">&gt; ${p.name}</h3>
+          <p class="card-desc">${p.desc}</p>
+          <div class="card-tags">[ ${p.tags.join(" | ")} ]</div>
+          <div class="card-actions">
+            <a href="${p.downloadUrl}" class="btn" target="_blank" rel="noopener">POBIERZ</a>
+            <a href="${p.repoUrl}" class="btn" target="_blank" rel="noopener">KOD ŹRÓDŁOWY</a>
           </div>
         `;
+
+        card.append(header, imgWrap, body);
         grid.appendChild(card);
       });
 
-      statusBox.innerHTML = `REPOZYTORIA: ${filtered.length} / ${projects.length}<br />LICENCJA: MIT / GPL`;
+      statusBox.innerHTML = `REPOZYTORIA: ${filtered.length} / ${normalizedProjects.length}<br />LICENCJA: MIT / GPL`;
     }
 
-    function openModal(src, title) {
-      modalImg.src = src;
+    function renderModalShot() {
+      const { shots, index, title } = modalState;
+      if (!shots.length) return;
+      modalImg.src = shots[index];
+      modalImg.alt = `${title} (${index + 1}/${shots.length})`;
       modalTitle.textContent = title;
+      modalCounter.textContent = `${index + 1}/${shots.length}`;
+      const hasMany = shots.length > 1;
+      modalPrev.style.visibility = hasMany ? "visible" : "hidden";
+      modalNext.style.visibility = hasMany ? "visible" : "hidden";
+    }
+
+    function openModal(shots, index, title, onChange) {
+      modalState = { shots, index, title, onChange };
+      renderModalShot();
       modal.classList.add("open");
     }
+
+    function stepModal(delta) {
+      if (modalState.shots.length < 2) return;
+      modalState.index = (modalState.index + delta + modalState.shots.length) % modalState.shots.length;
+      renderModalShot();
+      if (typeof modalState.onChange === "function") modalState.onChange(modalState.index);
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    modalPrev.addEventListener("click", () => stepModal(-1));
+    modalNext.addEventListener("click", () => stepModal(1));
+    modalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", closeModal);
+    modalImg.addEventListener("click", closeModal);
+
+    document.addEventListener("keydown", (e) => {
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") stepModal(-1);
+      if (e.key === "ArrowRight") stepModal(1);
+    });
 
     filtersContainer.addEventListener("click", (e) => {
       if (!e.target.classList.contains("filter-btn")) return;
@@ -480,7 +676,19 @@
       renderProjects(e.target.dataset.filter);
     });
 
+    normalizedProjects = normalizeProjects(projects);
+    buildFilters();
     renderProjects();
+
+    fetch("projects.json")
+      .then(r => (r.ok ? r.json() : Promise.reject()))
+      .then(data => {
+        if (!Array.isArray(data) || !data.length) return;
+        normalizedProjects = normalizeProjects(data);
+        buildFilters();
+        renderProjects();
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
