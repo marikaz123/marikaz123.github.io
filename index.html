@@ -6,18 +6,18 @@
   <title>INDEX.HTM — Archiwum Projektów</title>
   <style>
     :root {
-      /* Bardzo ciemnozielone tło strony + nieco jaśniejsze, ciemnozielone powierzchnie UI */
-      --bg: #050e08;
-      --surface: #0d1d13;
-      --surface-alt: #14291c;
-      --surface-footer: #0a160e;
-      --fg: #b4c7b9;
-      --fg-bright: #e8f3ea;
-      --fg-dim: #74917d;
-      --border: #264732;
-      --border-bright: #4b785b;
-      --invert-bg: #c6d8ca;
-      --invert-fg: #050e08;
+      /* Czarne tło + ciemne, wyraźnie odcinające się elementy UI */
+      --bg: #000000;
+      --surface: #141414;
+      --surface-alt: #1f1f1f;
+      --surface-footer: #0d0d0d;
+      --fg: #c2c2c2;
+      --fg-bright: #ffffff;
+      --fg-dim: #8a8a8a;
+      --border: #3d3d3d;
+      --border-bright: #888888;
+      --invert-bg: #d4d4d4;
+      --invert-fg: #000000;
       --font: ui-monospace, "Cascadia Mono", "JetBrains Mono", "Liberation Mono", "Courier New", monospace;
     }
 
@@ -228,7 +228,7 @@
       display: flex;
       align-items: center;
       gap: 0.2rem;
-      background: rgba(13, 29, 19, 0.92);
+      background: rgba(20, 20, 20, 0.92);
       border: 1px solid var(--border-bright);
       padding: 0.1rem 0.25rem;
       font-size: 0.72rem;
@@ -343,7 +343,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(3, 10, 6, 0.92);
+      background: rgba(0, 0, 0, 0.92);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -825,4 +825,135 @@
     }
 
     function openDescModal(project) {
-      descModalTitle.text
+      descModalTitle.textContent = `${project.name} — README`;
+      descModalMeta.textContent = `IDX: #${project.id} | WERSJA: ${project.version} | TAGI: ${project.tags.join(", ")}`;
+      descModalText.textContent = project.longDesc || project.desc;
+
+      if (project.notes) {
+        descModalNotes.textContent = project.notes;
+        descModalNotes.style.display = "block";
+      } else {
+        descModalNotes.textContent = "";
+        descModalNotes.style.display = "none";
+      }
+
+      descModalDownload.href = project.downloadUrl;
+      descModalRepo.href = project.repoUrl;
+      descModal.classList.add("open");
+    }
+
+    function closeDescModal() {
+      descModal.classList.remove("open");
+    }
+
+    function renderModalShot() {
+      const { shots, index, title } = modalState;
+      modalTitle.textContent = title;
+
+      if (!shots.length) {
+        modalImg.classList.add("is-missing");
+        modalImg.removeAttribute("src");
+        modalError.textContent = "Brak zdefiniowanych zrzutów ekranu dla tego projektu.";
+        modalError.classList.add("visible");
+        modalCounter.textContent = "0/0";
+        modalPrev.style.visibility = "hidden";
+        modalNext.style.visibility = "hidden";
+        return;
+      }
+
+      const src = shots[index];
+      modalImg.classList.remove("is-missing");
+      modalError.classList.remove("visible");
+      modalImg.src = src;
+      modalImg.alt = `${title} (${index + 1}/${shots.length})`;
+      modalCounter.textContent = `${index + 1}/${shots.length}`;
+
+      const hasMany = shots.length > 1;
+      modalPrev.style.visibility = hasMany ? "visible" : "hidden";
+      modalNext.style.visibility = hasMany ? "visible" : "hidden";
+    }
+
+    modalImg.addEventListener("error", () => {
+      const src = modalState.shots[modalState.index] || "brak pliku";
+      modalImg.classList.add("is-missing");
+      modalError.textContent = `Nie udało się wczytać pliku: ${src}`;
+      modalError.classList.add("visible");
+    });
+
+    function openModal(shots, index, title, onChange) {
+      modalState = { shots, index, title, onChange };
+      renderModalShot();
+      modal.classList.add("open");
+    }
+
+    function stepModal(delta) {
+      if (modalState.shots.length < 2) return;
+      modalState.index = (modalState.index + delta + modalState.shots.length) % modalState.shots.length;
+      renderModalShot();
+      if (typeof modalState.onChange === "function") modalState.onChange(modalState.index);
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    modalPrev.addEventListener("click", () => stepModal(-1));
+    modalNext.addEventListener("click", () => stepModal(1));
+    modalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", closeModal);
+
+    descModalClose.addEventListener("click", closeDescModal);
+    descModal.addEventListener("click", closeDescModal);
+
+    document.addEventListener("keydown", (e) => {
+      if (descModal.classList.contains("open")) {
+        if (e.key === "Escape") closeDescModal();
+        return;
+      }
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") closeModal();
+      if (e.key === "ArrowLeft") stepModal(-1);
+      if (e.key === "ArrowRight") stepModal(1);
+    });
+
+    filtersContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      filtersContainer.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderProjects(btn.dataset.filter);
+    });
+
+    async function loadExternalProjects() {
+      try {
+        const res = await fetch("projects.json", { cache: "no-store" });
+        if (!res.ok) {
+          if (res.status !== 404) {
+            console.warn(`[INDEX.HTM] projects.json zwrócił HTTP ${res.status} — używam listy lokalnej.`);
+          }
+          return;
+        }
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          console.warn("[INDEX.HTM] projects.json nie zawiera tablicy JSON — używam listy lokalnej.");
+          return;
+        }
+        if (!data.length) {
+          console.info("[INDEX.HTM] projects.json jest pusty — używam listy lokalnej.");
+          return;
+        }
+        normalizedProjects = normalizeProjects(data);
+        buildFilters();
+        renderProjects();
+      } catch (err) {
+        console.warn("[INDEX.HTM] Nie wczytano projects.json (fallback na tablicę lokalną):", err);
+      }
+    }
+
+    normalizedProjects = normalizeProjects(projects);
+    buildFilters();
+    renderProjects();
+    loadExternalProjects();
+  </script>
+</body>
+</html>
