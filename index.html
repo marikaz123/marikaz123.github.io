@@ -280,19 +280,24 @@
 
     .card-actions {
       display: flex;
-      gap: 0.6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       border-top: 1px dashed var(--border);
       padding-top: 0.75rem;
     }
 
     .btn {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 82px;
       text-align: center;
       text-decoration: none;
-      font-size: 0.8rem;
+      font-family: inherit;
+      background: transparent;
+      font-size: 0.78rem;
       padding: 0.35rem 0.5rem;
       border: 1px solid var(--border);
       color: var(--fg-bright);
+      cursor: pointer;
       transition: background 0.15s, color 0.15s;
     }
 
@@ -332,7 +337,7 @@
       white-space: nowrap;
     }
 
-    /* Modal do powiększania screenshotów */
+    /* Modal do powiększania screenshotów oraz modal opisu */
     .modal {
       display: none;
       position: fixed;
@@ -396,6 +401,68 @@
       align-items: center;
     }
 
+    .desc-modal-inner {
+      border: 1px solid var(--fg-bright);
+      background: var(--surface);
+      width: min(680px, 95vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      cursor: default;
+      box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--border);
+    }
+
+    .desc-modal-header {
+      background: var(--invert-bg);
+      color: var(--invert-fg);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .desc-modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .desc-meta {
+      font-size: 0.78rem;
+      color: var(--fg-dim);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.6rem;
+    }
+
+    .desc-text {
+      color: var(--fg-bright);
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+
+    .desc-notes {
+      color: var(--fg);
+      font-size: 0.84rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.75rem;
+      white-space: pre-line;
+    }
+
+    .desc-modal-footer {
+      border-top: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: flex-end;
+      background: #090909;
+    }
+
     @media (max-width: 640px) {
       .status-box { text-align: left; }
     }
@@ -410,14 +477,14 @@
     </div>
 
     <header>
-      <h1>[ marikaz ]</h1>
+      <h1>[ TWOJE_IMIE_LUB_NICK ]</h1>
       <p>
         Narzędzia systemowe, oprogramowanie niskopoziomowe i lekkie aplikacje konsolowe.
         Poniżej znajduje się indeks publicznych repozytoriów wraz ze zrzutami ekranu oraz gotowymi binariami do pobrania.
       </p>
       <div class="header-links">
-        <a href="https://github.com/marikaz123" target="_blank" rel="noopener">[ GitHub ]</a>
-        <a href="mailto:marikaz@dr.com">[ E-mail ]</a>
+        <a href="https://github.com/twoj-nick" target="_blank" rel="noopener">[ GitHub ]</a>
+        <a href="mailto:twoj@email.pl">[ E-mail ]</a>
       </div>
     </header>
 
@@ -434,7 +501,7 @@
       <div>
         <h2>README.TXT</h2>
         <p>
-          Wszystkie projekty udostępniane są w formie kodu źródłowego BEZ gotowych paczek.
+          Wszystkie projekty udostępniane są w formie kodu źródłowego oraz gotowych paczek (Releases).
           Strona nie używa zewnętrznych trackerów ani ciężkich frameworków — czysty HTML/CSS/JS.
         </p>
       </div>
@@ -462,19 +529,42 @@
     </div>
   </div>
 
+  <!-- Modal pełnego opisu programu -->
+  <div class="modal" id="desc-modal">
+    <div class="desc-modal-inner" onclick="event.stopPropagation()">
+      <div class="desc-modal-header">
+        <span id="desc-modal-title">README.TXT</span>
+        <button class="filter-btn" id="desc-modal-close" type="button">[ESC]</button>
+      </div>
+      <div class="desc-modal-body">
+        <div class="desc-meta" id="desc-modal-meta"></div>
+        <div class="desc-text" id="desc-modal-text"></div>
+        <div class="desc-notes" id="desc-modal-notes"></div>
+      </div>
+      <div class="desc-modal-footer">
+        <a class="btn" id="desc-modal-download" href="#" target="_blank" rel="noopener">POBIERZ</a>
+        <a class="btn" id="desc-modal-repo" href="#" target="_blank" rel="noopener">KOD ŹRÓDŁOWY</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const projects = [
       {
         id: "01",
-        name: "BDIFF.EXE",
+        name: "PROJEKT_01.EXE",
         version: "v1.0",
-        desc: "Porównaj 2 pliki (w założeniu binarne) i wyświetl różnice.",
+        desc: "Krótki opis programu: co robi, na jakiej platformie działa i do czego służy.",
+        longDesc: "Szerszy opis działania programu, obsługiwanych przełączników CLI oraz wymagań systemowych.",
+        notes: "Kompilacja: TASM 5.0 / TLINK. Testowane na MS-DOS 6.22 i FreeDOS.",
         tags: ["ASM", "DOS"],
         screenshots: [
-          "img/bdiff.png"
+          "scr/p01_1.png",
+          "scr/p01_2.png",
+          "scr/p01_3.png"
         ],
-        repoUrl: "https://github.com/marikaz123/BDIFF",
-        downloadUrl: "https://github.com/marikaz123/BDIFF"
+        repoUrl: "https://github.com/twoj-nick/projekt-1",
+        downloadUrl: "https://github.com/twoj-nick/projekt-1/releases/latest"
       },
       {
         id: "02",
@@ -504,6 +594,7 @@
     const grid = document.getElementById("projects-grid");
     const filtersContainer = document.getElementById("filters");
     const statusBox = document.getElementById("status-box");
+
     const modal = document.getElementById("img-modal");
     const modalImg = document.getElementById("modal-img");
     const modalError = document.getElementById("modal-error");
@@ -512,6 +603,15 @@
     const modalPrev = document.getElementById("modal-prev");
     const modalNext = document.getElementById("modal-next");
     const modalClose = document.getElementById("modal-close");
+
+    const descModal = document.getElementById("desc-modal");
+    const descModalTitle = document.getElementById("desc-modal-title");
+    const descModalMeta = document.getElementById("desc-modal-meta");
+    const descModalText = document.getElementById("desc-modal-text");
+    const descModalNotes = document.getElementById("desc-modal-notes");
+    const descModalDownload = document.getElementById("desc-modal-download");
+    const descModalRepo = document.getElementById("desc-modal-repo");
+    const descModalClose = document.getElementById("desc-modal-close");
 
     let normalizedProjects = [];
     let activeFilter = "ALL";
@@ -532,11 +632,17 @@
         const rawTags = Array.isArray(item.tags) ? item.tags : [];
         const tags = rawTags.map(t => String(t ?? "").trim()).filter(Boolean);
 
+        const desc = String(item.desc ?? "Brak opisu.");
+        const longDesc = String(item.longDesc ?? "").trim();
+        const notes = String(item.notes ?? "").trim();
+
         return {
           id: String(item.id ?? index + 1).padStart(2, "0"),
           name: String(item.name ?? `PROJEKT_${index + 1}`),
           version: String(item.version ?? "latest"),
-          desc: String(item.desc ?? "Brak opisu."),
+          desc,
+          longDesc,
+          notes,
           tags: tags.length ? tags : ["MISC"],
           screenshots,
           shotIndex: 0,
@@ -672,21 +778,71 @@
 
         const body = document.createElement("div");
         body.className = "card-body";
-        body.innerHTML = `
-          <h3 class="card-title">&gt; ${p.name}</h3>
-          <p class="card-desc">${p.desc}</p>
-          <div class="card-tags">[ ${p.tags.join(" | ")} ]</div>
-          <div class="card-actions">
-            <a href="${p.downloadUrl}" class="btn" target="_blank" rel="noopener">POBIERZ</a>
-            <a href="${p.repoUrl}" class="btn" target="_blank" rel="noopener">KOD ŹRÓDŁOWY</a>
-          </div>
-        `;
 
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = `> ${p.name}`;
+
+        const desc = document.createElement("p");
+        desc.className = "card-desc";
+        desc.textContent = p.desc;
+
+        const tags = document.createElement("div");
+        tags.className = "card-tags";
+        tags.textContent = `[ ${p.tags.join(" | ")} ]`;
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const descBtn = document.createElement("button");
+        descBtn.type = "button";
+        descBtn.className = "btn";
+        descBtn.textContent = "OPIS";
+        descBtn.addEventListener("click", () => openDescModal(p));
+
+        const dlLink = document.createElement("a");
+        dlLink.className = "btn";
+        dlLink.href = p.downloadUrl;
+        dlLink.target = "_blank";
+        dlLink.rel = "noopener";
+        dlLink.textContent = "POBIERZ";
+
+        const repoLink = document.createElement("a");
+        repoLink.className = "btn";
+        repoLink.href = p.repoUrl;
+        repoLink.target = "_blank";
+        repoLink.rel = "noopener";
+        repoLink.textContent = "KOD";
+
+        actions.append(descBtn, dlLink, repoLink);
+        body.append(title, desc, tags, actions);
         card.append(header, imgWrap, body);
         grid.appendChild(card);
       });
 
       statusBox.innerHTML = `REPOZYTORIA: ${filtered.length} / ${normalizedProjects.length}<br />LICENCJA: MIT / GPL`;
+    }
+
+    function openDescModal(project) {
+      descModalTitle.textContent = `${project.name} — README`;
+      descModalMeta.textContent = `IDX: #${project.id} | WERSJA: ${project.version} | TAGI: ${project.tags.join(", ")}`;
+      descModalText.textContent = project.longDesc || project.desc;
+
+      if (project.notes) {
+        descModalNotes.textContent = project.notes;
+        descModalNotes.style.display = "block";
+      } else {
+        descModalNotes.textContent = "";
+        descModalNotes.style.display = "none";
+      }
+
+      descModalDownload.href = project.downloadUrl;
+      descModalRepo.href = project.repoUrl;
+      descModal.classList.add("open");
+    }
+
+    function closeDescModal() {
+      descModal.classList.remove("open");
     }
 
     function renderModalShot() {
@@ -745,7 +901,14 @@
     modalClose.addEventListener("click", closeModal);
     modal.addEventListener("click", closeModal);
 
+    descModalClose.addEventListener("click", closeDescModal);
+    descModal.addEventListener("click", closeDescModal);
+
     document.addEventListener("keydown", (e) => {
+      if (descModal.classList.contains("open")) {
+        if (e.key === "Escape") closeDescModal();
+        return;
+      }
       if (!modal.classList.contains("open")) return;
       if (e.key === "Escape") closeModal();
       if (e.key === "ArrowLeft") stepModal(-1);
