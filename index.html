@@ -6,8 +6,8 @@
   <title>INDEX.HTM — Archiwum Projektów</title>
   <style>
     :root {
-/* Jasna paleta DOS / papier-szary VGA */
-      --bg: #d8d8d8;
+      /* Bardzo ciemnozielone tło + jasna paleta DOS/VGA dla interfejsu */
+      --bg: #050e08;
       --surface: #e8e8e8;
       --fg: #2b2b2b;
       --fg-bright: #0a0a0a;
@@ -47,22 +47,22 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #1b3824;
       padding-bottom: 0.75rem;
       margin-bottom: 2rem;
       font-size: 0.85rem;
-      color: var(--fg-dim);
+      color: #7ea389;
     }
 
     .sys-bar .prompt {
-      color: var(--fg-bright);
+      color: #d8eadc;
     }
 
     .cursor {
       display: inline-block;
       width: 0.55em;
       height: 1em;
-      background: var(--fg);
+      background: #d8eadc;
       vertical-align: text-bottom;
       margin-left: 2px;
       animation: blink 1s step-end infinite;
@@ -78,7 +78,7 @@
       background: var(--surface);
       padding: 1.5rem;
       margin-bottom: 2rem;
-      box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--border);
+      box-shadow: inset 0 0 0 2px #d8d8d8, inset 0 0 0 3px var(--border);
     }
 
     header h1 {
@@ -124,12 +124,12 @@
     }
 
     .filter-bar span {
-      color: var(--fg-dim);
+      color: #8fb399;
       margin-right: 0.25rem;
     }
 
     .filter-btn {
-      background: transparent;
+      background: var(--surface);
       border: 1px solid var(--border);
       color: var(--fg);
       font-family: inherit;
@@ -161,7 +161,7 @@
     }
 
     .card:hover {
-      border-color: var(--fg-bright);
+      border-color: var(--invert-fg);
     }
 
     .card-header {
@@ -171,7 +171,7 @@
       display: flex;
       justify-content: space-between;
       color: var(--fg-dim);
-      background: #141414;
+      background: #cccccc;
     }
 
     .card:hover .card-header {
@@ -182,7 +182,7 @@
     .card-img-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #000;
+      background: #c4c4c4;
       border-bottom: 1px solid var(--border);
       overflow: hidden;
       cursor: zoom-in;
@@ -197,12 +197,11 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 0.92;
-      transition: opacity 0.2s, transform 0.2s;
+      opacity: 1;
+      transition: transform 0.2s;
     }
 
     .card-img-wrap:hover img {
-      opacity: 1;
       transform: scale(1.02);
     }
 
@@ -227,7 +226,7 @@
       display: flex;
       align-items: center;
       gap: 0.2rem;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(232, 232, 232, 0.92);
       border: 1px solid var(--border-bright);
       padding: 0.1rem 0.25rem;
       font-size: 0.72rem;
@@ -292,7 +291,7 @@
       text-align: center;
       text-decoration: none;
       font-family: inherit;
-      background: transparent;
+      background: var(--surface);
       font-size: 0.78rem;
       padding: 0.35rem 0.5rem;
       border: 1px solid var(--border);
@@ -342,7 +341,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(3, 10, 6, 0.92);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -353,8 +352,8 @@
     .modal.open { display: flex; }
 
     .modal-inner {
-      border: 1px solid var(--fg-bright);
-      background: var(--bg);
+      border: 1px solid var(--border-bright);
+      background: var(--surface);
       padding: 0.5rem;
       max-width: 95vw;
       max-height: 92vh;
@@ -402,14 +401,14 @@
     }
 
     .desc-modal-inner {
-      border: 1px solid var(--fg-bright);
+      border: 1px solid var(--border-bright);
       background: var(--surface);
       width: min(680px, 95vw);
       max-height: 88vh;
       display: flex;
       flex-direction: column;
       cursor: default;
-      box-shadow: inset 0 0 0 2px var(--bg), inset 0 0 0 3px var(--border);
+      box-shadow: inset 0 0 0 2px #d8d8d8, inset 0 0 0 3px var(--border);
     }
 
     .desc-modal-header {
@@ -460,7 +459,7 @@
       flex-wrap: wrap;
       gap: 0.6rem;
       justify-content: flex-end;
-      background: #090909;
+      background: #dcdcdc;
     }
 
     @media (max-width: 640px) {
@@ -954,5 +953,3 @@
     renderProjects();
     loadExternalProjects();
   </script>
-</body>
-</html>
